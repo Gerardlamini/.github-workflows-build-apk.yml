@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>30 jours pour accompagner mon enfant</title>
+<meta name="claude:search" content="Application de suivi d’un programme de 30 jours pour parents d’enfants de 6 à 12 ans. Chaque jour propose une action simple, une erreur à éviter et un conseil selon l’âge, avec une case à cocher et un carnet de notes. Style sobre, bleu nuit et jaune. Proche d’un calendrier de défi ou d’un carnet de routine familiale.">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1b2236;--muted:#6a7389;--line:#e2e6ef;--brand:#27386b;--brand-ink:#fff;--sun:#f0b323;--sun-ink:#2a2005;--soft:#eef1f9;--warn:#fff4e0;--warn-ink:#7a4a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141f;--card:#192033;--ink:#eef1f8;--muted:#9aa4bd;--line:#2a3350;--brand:#9db2f5;--brand-ink:#10141f;--sun:#f0b323;--sun-ink:#2a2005;--soft:#202942;--warn:#33270f;--warn-ink:#f4cd85}}
+:root[data-theme="dark"]{--bg:#10141f;--card:#192033;--ink:#eef1f8;--muted:#9aa4bd;--line:#2a3350;--brand:#9db2f5;--brand-ink:#10141f;--sun:#f0b323;--sun-ink:#2a2005;--soft:#202942;--warn:#33270f;--warn-ink:#f4cd85}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:auto;padding:20px 18px 48px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0}
+h1{font-size:28px;letter-spacing:-.3px}
+h2{font-size:21px}
+p{margin:0}.muted{color:var(--muted)}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.hero{padding:8px 0 18px}.hero p{margin-top:8px}
+.bar{height:10px;background:var(--soft);border-radius:9px;overflow:hidden;margin:16px 0 6px}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:9px;transition:width .3s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.btn{border:0;border-radius:12px;min-height:48px;padding:0 18px;font-weight:650;background:var(--brand);color:var(--brand-ink);width:100%;margin-top:14px}
+.btn.alt{background:var(--card);color:var(--brand);border:1px solid var(--line)}
+.btn.done{background:var(--sun);color:var(--sun-ink)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:12px;margin:8px 0 4px}
+.seg button{border:0;background:none;min-height:42px;border-radius:9px;color:var(--muted);font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.label{font-size:14px;font-weight:650;margin-top:22px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.day{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:650;font-size:16px}
+.day.ok{background:var(--sun);border-color:var(--sun);color:var(--sun-ink)}
+.day.now{border:2px solid var(--brand)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.card h3{margin:0 0 6px;font-size:14px}
+.card.warn{background:var(--warn);border-color:transparent;color:var(--warn-ink)}
+.back{border:0;background:none;color:var(--brand);font-weight:650;min-height:44px;padding:0}
+textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);resize:vertical}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.small{font-size:13px}.link{border:0;background:none;color:var(--muted);text-decoration:underline;min-height:44px;margin-top:18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+  <div class="hero">
+    <h1>30 jours pour accompagner mon enfant</h1>
+    <p class="muted">Une petite action par jour, pour apprendre à aider votre enfant à la maison, même si vous n’êtes pas enseignant.</p>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="row"><span id="count"></span><span class="muted" id="chap"></span></div>
+    <button class="btn" id="resume"></button>
+  </div>
+  <div class="label">Âge de votre enfant</div>
+  <div class="seg" id="age"></div>
+  <div class="label">Les 30 jours</div>
+  <div class="grid" id="grid"></div>
+  <button class="link small" id="reset">Recommencer le programme</button>
+  <div class="card warn" id="confirm" hidden>
+    <p class="small">Vos jours cochés et vos notes seront effacés de cet appareil.</p>
+    <div class="nav"><button class="btn alt" id="no">Garder</button><button class="btn" id="yes">Tout effacer</button></div>
+  </div>
+</section>
+<section id="dayview" hidden>
+  <button class="back" id="back">‹ Retour au programme</button>
+  <p class="muted small" id="dmeta"></p>
+  <h2 id="dtitle"></h2>
+  <div class="card"><h3>À faire aujourd’hui</h3><p id="dact"></p></div>
+  <div class="card warn"><h3>Erreur à éviter</h3><p id="derr"></p></div>
+  <div class="card"><h3 id="dagetitle"></h3><p id="dage"></p></div>
+  <div class="card"><h3>Mes observations</h3><textarea id="note" placeholder="Qu’est-ce qui a bien marché ? Qu’est-ce qui a été difficile ?"></textarea></div>
+  <button class="btn" id="toggle"></button>
+  <div class="nav"><button class="btn alt" id="prev">‹ Jour précédent</button><button class="btn alt" id="next">Jour suivant ›</button></div>
+</section>
+</main>
+<script>
+const CH=["Comprendre mon enfant","Repérer les difficultés","Accompagner sans être enseignant","Lire et écrire","Les mathématiques","Des devoirs sans disputes","Concentration et mémoire","Motiver sans menacer","Corriger sans blesser","Ma routine familiale"];
+const D=[
+["Observer sans intervenir","Pendant 15 minutes, regardez votre enfant faire ses devoirs sans rien dire. Notez ce qui le bloque et ce qui le fait avancer.","Corriger avant qu’il ait fini."],
+["Découvrir comment il apprend","Demandez-lui d’expliquer avec ses mots la leçon du jour. Voyez s’il retient mieux en regardant, en écoutant ou en faisant.","Finir ses phrases à sa place."],
+["Fixer un lieu et une heure","Choisissez un coin calme et une heure fixe pour apprendre, la même chaque jour.","Changer d’endroit et d’heure chaque soir."],
+["Lister les matières difficiles","Avec lui, classez les matières en facile, moyen et difficile. Écoutez sans juger.","Dire « tu es nul en maths »."],
+["Trouver l’origine du blocage","Choisissez une difficulté. Demandez-lui de montrer où il ne comprend plus, ligne après ligne.","Penser que c’est de la paresse."],
+["Parler à l’enseignant","Préparez deux questions et rencontrez ou écrivez à l’enseignant pour connaître les points à travailler.","Attendre le bulletin pour réagir."],
+["Poser des questions, pas des réponses","Quand il bloque, demandez : « Qu’as-tu déjà essayé ? » avant d’expliquer.","Faire l’exercice à sa place."],
+["Expliquer en trois étapes","Montrez un exemple, faites-en un ensemble, puis laissez-le faire seul.","Expliquer longuement sans exemple."],
+["Dire « cherchons ensemble »","Si vous ne savez pas, cherchez avec lui dans le cahier ou le livre. Il voit que chercher est normal.","Inventer une réponse pour ne pas perdre la face."],
+["Lire ensemble 10 minutes","Lisez à tour de rôle un court texte. Demandez-lui ensuite de raconter ce qu’il a compris.","Le faire lire vite pour montrer qu’il sait."],
+["Les cinq mots du jour","Choisissez cinq mots difficiles, épelez-les et utilisez-les dans une phrase à l’oral.","Le punir pour ses fautes."],
+["Écrire trois phrases","Il écrit trois phrases sur sa journée. Félicitez une phrase avant de corriger.","Corriger toutes les fautes d’un coup."],
+["Les maths dans la vie","Au marché ou à la maison, faites-le compter, additionner et rendre la monnaie.","Présenter les maths comme une punition."],
+["Le calcul mental","Jouez cinq minutes de calcul mental à voix haute, sans chronomètre stressant.","Faire réciter sous la menace."],
+["Un problème, une méthode","Suivez quatre gestes : lire, souligner les données, choisir l’opération, vérifier.","Donner la réponse sans la démarche."],
+["Un rituel de départ","Avant les devoirs : goûter, eau, toilettes, cartable sur la table. Puis commencez.","Commencer quand il est épuisé."],
+["Un plan des devoirs","Écrivez avec lui la liste des devoirs du soir et cochez au fur et à mesure.","Tout laisser pour le dernier moment."],
+["Rester calme","Si la tension monte, faites une pause de cinq minutes avant de reprendre.","Crier ou menacer."],
+["Une seule tâche à la fois","Éloignez téléphone et télévision pendant la séance. Une tâche, puis la suivante.","Laisser la télévision allumée."],
+["Retenir en racontant","Après une leçon, il vous l’explique comme s’il était l’enseignant.","Demander seulement de relire."],
+["Réviser un peu chaque jour","Revoyez cinq minutes ce qu’il a appris hier et il y a trois jours.","Tout réviser la veille de l’évaluation."],
+["Féliciter l’effort","Citez un effort précis : « Tu as persévéré sur ce problème. »","Le comparer à ses frères ou à ses camarades."],
+["Un petit objectif","Choisissez avec lui un objectif réaliste pour la semaine et un moyen de le suivre.","Promettre des cadeaux démesurés."],
+["Parler de ses rêves","Demandez ce qu’il veut devenir et reliez-le à ce qu’il apprend aujourd’hui.","Menacer d’échec ou de honte."],
+["L’erreur comme indice","Demandez : « Que nous montre cette erreur ? » et cherchez-la ensemble.","Rire de ses erreurs."],
+["Une erreur à la fois","Choisissez une seule erreur importante à corriger aujourd’hui.","Barrer toute la page en rouge."],
+["Refaire un exercice","Après correction, il refait seul un exercice semblable pour vérifier qu’il a compris.","Passer à autre chose sans vérifier."],
+["Faire le bilan","Comparez le début et aujourd’hui : ce qui va mieux, ce qui reste difficile.","Ne regarder que ce qui manque."],
+["Écrire ma routine","Notez la routine qui marche chez vous : heure, lieu, durée, récompense.","Copier la routine d’une autre famille sans l’adapter."],
+["Célébrer et continuer","Fêtez les progrès en famille et choisissez le prochain objectif.","S’arrêter dès que les devoirs vont mieux."]];
+const AGE={"6-8":"Séances de 15 minutes maximum. Utilisez des objets, des dessins et des jeux, puis laissez-le bouger.","9-10":"Séances de 20 à 25 minutes. Demandez-lui de vous expliquer, et laissez-le commencer seul avant d’intervenir.","11-12":"Séances de 30 minutes. Posez un objectif clair au départ et laissez-le gérer son planning, avec un point rapide en fin de séance."};
+const KEY="programme30";
+let S={age:"6-8",done:{},notes:{}},cur=1;
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const nDone=()=>Object.keys(S.done).filter(k=>S.done[k]).length;
+const nextDay=()=>{for(let i=1;i<=30;i++)if(!S.done[i])return i;return 30};
+function home(){
+  const n=nDone(),nx=nextDay();
+  $("fill").style.width=n/30*100+"%";
+  $("count").textContent=n+" jour"+(n>1?"s":"")+" sur 30";
+  $("chap").textContent=n==30?"Programme terminé":CH[Math.floor((nx-1)/3)];
+  $("resume").textContent=n==30?"Revoir le programme":n?"Continuer : jour "+nx:"Commencer le jour 1";
+  $("age").innerHTML="";
+  Object.keys(AGE).forEach(a=>{const b=document.createElement("button");b.textContent=a+" ans";b.setAttribute("aria-pressed",S.age==a);b.onclick=()=>{S.age=a;save();home()};$("age").append(b)});
+  $("grid").innerHTML="";
+  for(let i=1;i<=30;i++){const b=document.createElement("button");b.textContent=i;b.className="day"+(S.done[i]?" ok":"")+(i==nx&&n<30?" now":"");b.setAttribute("aria-label","Jour "+i+(S.done[i]?", terminé":""));b.onclick=()=>open(i);$("grid").append(b)}
+}
+function open(i){
+  cur=i;const d=D[i-1];
+  $("home").hidden=true;$("dayview").hidden=false;window.scrollTo(0,0);
+  $("dmeta").textContent="Jour "+i+" sur 30 · "+CH[Math.floor((i-1)/3)];
+  $("dtitle").textContent=d[0];$("dact").textContent=d[1];$("derr").textContent=d[2];
+  $("dagetitle").textContent="Pour un enfant de "+S.age+" ans";$("dage").textContent=AGE[S.age];
+  $("note").value=S.notes[i]||"";
+  upd();
+}
+function upd(){
+  const ok=S.done[cur];
+  $("toggle").textContent=ok?"Jour terminé ✓ (annuler)":"J’ai terminé ce jour";
+  $("toggle").className="btn"+(ok?" done":"");
+  $("prev").disabled=cur==1;$("next").disabled=cur==30;
+  $("prev").style.opacity=cur==1?.4:1;$("next").style.opacity=cur==30?.4:1;
+}
+$("note").oninput=e=>{S.notes[cur]=e.target.value;save()};
+$("toggle").onclick=()=>{S.done[cur]=!S.done[cur];save();upd()};
+$("prev").onclick=()=>{if(cur>1)open(cur-1)};
+$("next").onclick=()=>{if(cur<30)open(cur+1)};
+$("back").onclick=()=>{$("dayview").hidden=true;$("home").hidden=false;home();window.scrollTo(0,0)};
+$("resume").onclick=()=>open(nDone()==30?1:nextDay());
+$("reset").onclick=()=>{$("confirm").hidden=false};
+$("no").onclick=()=>{$("confirm").hidden=true};
+$("yes").onclick=()=>{S.done={};S.notes={};save();$("confirm").hidden=true;home()};
+home();
+</script>
+</body>
+</html>
